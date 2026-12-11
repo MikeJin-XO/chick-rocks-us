@@ -502,7 +502,7 @@ const Footer = () => {
               <a
                 href={tagXoCreditUrl(getDraftValue("footer_credit_url", "https://xocontinental.com"))}
                 target="_blank"
-                rel="noopener"
+                rel="nofollow noopener"
                 className="underline hover:opacity-100 transition-opacity"
               >
                 <InlineEdit
