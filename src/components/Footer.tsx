@@ -17,6 +17,32 @@ import {
 } from "@/lib/stores";
 
 /**
+ * The agency credit links to XO's site, tagged so XO's GA4 shows which site's footer sent the
+ * visit: source = the domain the page is served from, medium referral, campaign footer-credit
+ * (2026-12-11). Applied at render time to whatever URL is configured, so a value saved in
+ * WordPress gets tagged too, as long as it points at xocontinental.com and has no utm_ params.
+ * The inline editor keeps showing and saving the plain value.
+ */
+const tagXoCreditUrl = (raw: string): string => {
+  try {
+    const url = new URL(raw.trim());
+    if (url.hostname.toLowerCase().replace(/^www\./, "") !== "xocontinental.com") return raw;
+    if ([...url.searchParams.keys()].some((k) => k.toLowerCase().startsWith("utm_"))) return raw;
+    const site =
+      (typeof window !== "undefined" && window.location.hostname.toLowerCase().replace(/^www\./, "")) ||
+      "chickrocksus.com";
+    const params = new URLSearchParams(url.search);
+    params.set("utm_source", site);
+    params.set("utm_medium", "referral");
+    params.set("utm_campaign", "footer-credit");
+    url.search = params.toString();
+    return url.toString();
+  } catch {
+    return raw;
+  }
+};
+
+/**
  * One collapsed footer location: name + live open/closed state on a single line.
  * Expanding reveals address, phone and weekly hours. Kept collapsed by default so
  * the column stays short no matter how many stores exist.
@@ -474,9 +500,9 @@ const Footer = () => {
                 onChange={(v) => updateDraft("footer_credit_prefix", v)}
               />
               <a
-                href={getDraftValue("footer_credit_url", "https://xocontinental.com")}
+                href={tagXoCreditUrl(getDraftValue("footer_credit_url", "https://xocontinental.com"))}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener"
                 className="underline hover:opacity-100 transition-opacity"
               >
                 <InlineEdit
